@@ -1,0 +1,4 @@
+-r requirements.txt
+# Only needed for the Docker / Postgres + Redis deployment:
+psycopg2-binary>=2.9.10
+redis>=5.2

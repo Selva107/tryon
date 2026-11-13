@@ -1,0 +1,57 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://tryon:${POSTGRES_PASSWORD}@db:5432/tryon
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_DIR: /srv/storage
+      WORKER_MODE: external
+      ENV: prod
+    volumes: [storage:/srv/storage]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python", "worker.py"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://tryon:${POSTGRES_PASSWORD}@db:5432/tryon
+      STORAGE_DIR: /srv/storage
+    volumes: [storage:/srv/storage]
+    depends_on:
+      db: {condition: service_healthy}
+    deploy: {replicas: 2}   # scale: docker compose up -d --scale worker=4
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tryon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: tryon
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tryon"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

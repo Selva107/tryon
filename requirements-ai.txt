@@ -1,0 +1,3 @@
+-r requirements.txt
+# Only for TRYON_ENGINE=hf (Hugging Face Space client)
+gradio_client>=1.3
