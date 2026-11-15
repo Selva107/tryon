@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import get_settings
 from .db import Base, SessionLocal, engine
 from .models import Role, User
-from .routers import admin, auth, catalog, profile, recommend, tryon
+from .routers import admin, auth, catalog, profile, recommend, shop, tryon
 from .security import hash_password
 
 logging.basicConfig(level=logging.INFO)
@@ -27,9 +27,14 @@ def migrate():
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE tryon_jobs ADD COLUMN params TEXT"))
     gcols = {c["name"] for c in inspect(engine).get_columns("garments")}
-    if "color_hex" not in gcols:
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE garments ADD COLUMN color_hex VARCHAR(7)"))
+    for name, ddl in (("color_hex", "VARCHAR(7)"), ("brand", "VARCHAR(80) DEFAULT ''"), ("description", "TEXT DEFAULT ''"),
+                      ("price", "INTEGER DEFAULT 0"), ("mrp", "INTEGER DEFAULT 0"), ("gender", "VARCHAR(12) DEFAULT 'unisex'"),
+                      ("fabric", "VARCHAR(80) DEFAULT ''"), ("fit_type", "VARCHAR(16) DEFAULT 'regular'"),
+                      ("elasticity", "FLOAT DEFAULT 0.1"), ("occasions", "VARCHAR(160) DEFAULT ''"), ("tags", "VARCHAR(200) DEFAULT ''"),
+                      ("sizes", "TEXT DEFAULT '[]'"), ("rating", "FLOAT DEFAULT 0"), ("rating_count", "INTEGER DEFAULT 0")):
+        if name not in gcols:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE garments ADD COLUMN {name} {ddl}"))
 
 
 def bootstrap():
@@ -43,6 +48,10 @@ def bootstrap():
                         password_hash=hash_password(settings.bootstrap_admin_password)))
             db.commit()
             logging.info("Bootstrap admin created: %s", email)
+        if settings.seed_demo:
+            from .seed import seed_demo
+
+            seed_demo(db)
     finally:
         db.close()
 
@@ -59,7 +68,7 @@ app = FastAPI(title=settings.app_name, version="1.0.0", lifespan=lifespan)
 origins = [o.strip() for o in settings.cors_origins.split(",")]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth.router, catalog.router, tryon.router, profile.router, recommend.router, admin.router):
+for r in (auth.router, catalog.router, tryon.router, profile.router, recommend.router, shop.router, admin.router):
     app.include_router(r)
 
 
@@ -73,4 +82,8 @@ if FRONTEND.exists():
 
     @app.get("/", include_in_schema=False)
     def index():
-        return FileResponse(FRONTEND / "index.html")
+        return FileResponse(FRONTEND / "shop.html")          # the storefront
+
+    @app.get("/studio", include_in_schema=False)
+    def studio():
+        return FileResponse(FRONTEND / "studio.html")        # live try-on studio + staff/admin tools

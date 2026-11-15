@@ -58,3 +58,18 @@ def require(*perms: str):
 def client_ip(request: Request) -> str:
     fwd = request.headers.get("x-forwarded-for")
     return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+
+
+def optional_user(
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Like current_user but returns None for guests / bad tokens (public storefront pages)."""
+    if creds is None:
+        return None
+    try:
+        data = decode_token(creds.credentials, "access")
+        user = db.get(User, int(data["sub"]))
+    except Exception:  # noqa: BLE001
+        return None
+    return user if user and user.is_active and user.token_version == data.get("tv") else None

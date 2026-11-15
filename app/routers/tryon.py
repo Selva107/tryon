@@ -18,6 +18,62 @@ from ..schemas import JobOut
 router = APIRouter(prefix="/api/tryon", tags=["tryon"])
 
 
+def _engine_state():
+    import importlib.util
+
+    s = get_settings()
+    return {"engine": s.tryon_engine, "ai": s.tryon_engine in ("hf", "http", "catvton", "fashn"), "fallback": s.tryon_fallback,
+            "gradio_client": importlib.util.find_spec("gradio_client") is not None, "hf_space": s.tryon_hf_space}
+
+
+@router.get("/engine")
+def engine_info(user: User = Depends(require("tryon:create"))):
+    return _engine_state()
+
+
+@router.post("/engine")
+def engine_switch(engine: str = Form(...), db: Session = Depends(get_db), user: User = Depends(require("users:manage"))):
+    """Admin: switch the try-on engine for the running server (lost on restart - put TRYON_ENGINE in .env to keep it)."""
+    if engine not in ("overlay", "hf"):
+        raise HTTPException(422, "engine must be overlay or hf")
+    if engine == "hf":
+        st = _engine_state()
+        if not st["gradio_client"]:
+            raise HTTPException(409, "gradio_client is not installed: run  pip install -r requirements-ai.txt  and restart")
+    get_settings().tryon_engine = engine
+    log_action(db, user.id, "tryon_engine", engine)
+    return _engine_state()
+
+
+@router.post("/preprocess")
+async def preprocess_preview(person: UploadFile = File(...), cloth_type: str = Form("upper"),
+                             user: User = Depends(require("tryon:create"))):
+    """Shows what the AI engine will be given: OpenPose-style skeleton, human parsing, agnostic mask. Needs requirements-ai.txt."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    if cloth_type not in ("upper", "lower", "overall"):
+        raise HTTPException(422, "cloth_type must be upper, lower or overall")
+    data = await person.read()
+    if len(data) > 12 * 1024 * 1024:
+        raise HTTPException(413, "photo too large")
+    try:
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        img.thumbnail((1024, 1024))
+        from .. import parsing
+
+        out = parsing.preprocess(img, cloth_type, get_settings().storage_dir / "models")
+    except HTTPException:
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(503, f"pre-processing models unavailable ({type(e).__name__}); run pip install -r requirements-ai.txt and check internet access") from e
+    enc = lambda im: "data:image/jpeg;base64," + base64.b64encode((lambda b: (im.convert("RGB").save(b, "JPEG", quality=88), b.getvalue())[1])(io.BytesIO())).decode()  # noqa: E731
+    return {"pose_found": out["pose"] is not None, "keypoints": out["pose"], "pose": enc(out["pose_img"]) if out["pose_img"] else None,
+            "parse": enc(out["parse_img"]), "mask": enc(out["mask"]), "agnostic": enc(out["agnostic"])}
+
+
 def _quota(user: User) -> int:
     return getattr(get_settings(), f"quota_{user.role.value}")
 

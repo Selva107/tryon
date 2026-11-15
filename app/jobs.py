@@ -37,7 +37,10 @@ def process_job(job_id: int) -> None:
             from .deps import has_permission
 
             hq = has_permission(job.user, "tryon:hq")
-            adjust = json.loads(job.params) if job.params else None
+            adjust = json.loads(job.params) if job.params else {}
+            g = job.garment
+            bits = [b for b in (getattr(g, "color", ""), getattr(g, "fabric", ""), g.name or g.category) if b]
+            adjust = {**adjust, "description": " ".join(bits)[:90]}   # short, like the Space expects: "olive cotton Round Neck T-shirt"
             img = get_engine().run(
                 str(abs_path(job.person_path)),
                 str(abs_path(job.garment.image_path)),
@@ -45,6 +48,9 @@ def process_job(job_id: int) -> None:
                 hq=hq,
                 adjust=adjust,
             )
+            note = img.info.get("fallback")
+            if note:
+                job.error = f"AI engine failed, basic overlay shown instead: {note}"
             rel = f"results/{uuid.uuid4().hex}.jpg"
             img.save(get_settings().storage_dir / rel, "JPEG", quality=92 if hq else 85)
             job.result_path = rel

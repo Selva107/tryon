@@ -199,6 +199,19 @@ class OverlayEngine(BaseEngine):
         person = _fit(_load(person_path).convert("RGB"), 1400 if hq else MAX_SIDE)
         garment = cutout_garment(_load(garment_path))
         cx, top, gw_target = _anchor(person, category.lower())
+        try:                                                  # real body size from pose keypoints when available (the guess above can be far too big)
+            from . import parsing
+
+            pose = parsing.detect_pose(person, get_settings().storage_dir / "models")
+            kp = pose["keypoints"] if pose else None
+            if kp and kp[2][2] > 0.4 and kp[5][2] > 0.4 and cloth_type(category) != "lower":
+                sw = abs(kp[2][0] - kp[5][0])
+                cx, top, gw_target = (kp[2][0] + kp[5][0]) / 2, min(kp[2][1], kp[5][1]) - sw * 0.12, sw * 1.55
+            elif kp and kp[8][2] > 0.4 and kp[11][2] > 0.4 and cloth_type(category) == "lower":
+                hw = abs(kp[8][0] - kp[11][0])
+                cx, top, gw_target = (kp[8][0] + kp[11][0]) / 2, min(kp[8][1], kp[11][1]) - hw * 0.2, hw * 2.3
+        except Exception:  # noqa: BLE001
+            pass
 
         gw_target = max(gw_target * scale, 20)
         k = gw_target / garment.width
@@ -212,6 +225,34 @@ class OverlayEngine(BaseEngine):
         return out
 
 
+_LOWER = {"jeans", "trousers", "pants", "pant", "chinos", "joggers", "cargo", "cargos", "shorts", "skirt", "leggings", "palazzo", "bottom", "bottoms", "track pants", "capri"}
+_OVERALL = {"dress", "kurta", "saree"}
+
+
+def cloth_type(category: str) -> str:
+    """Map our category to the CatVTON cloth_type (mask-based, no pose/parsing network needed)."""
+    c = (category or "").lower()
+    return "lower" if c in _LOWER else "overall" if c in _OVERALL else "upper"
+
+
+def make_mask(person_path: str, category: str):
+    """Our own agnostic mask (pose + human parsing). Returns a PIL 'L' image (255 = repaint) or None if unavailable."""
+    if not get_settings().tryon_custom_mask or get_settings().tryon_engine == "fashn":   # FASHN VTON is mask-free
+        return None
+    try:
+        from . import parsing
+
+        img = _load(person_path)
+        pose = parsing.detect_pose(img, get_settings().storage_dir / "models")
+        mask = parsing.agnostic_mask(parsing.parse_person(img), pose, cloth_type(category))
+        return Image.fromarray(mask) if mask.any() else None
+    except Exception:  # noqa: BLE001  (models missing / offline / no person) -> the engine uses its own auto-mask
+        import logging
+
+        logging.getLogger("tryon.engine").warning("custom mask unavailable, using the engine's auto-mask", exc_info=True)
+        return None
+
+
 class HttpEngine(BaseEngine):
     """POSTs person+garment to an external model service that returns an image."""
 
@@ -219,12 +260,18 @@ class HttpEngine(BaseEngine):
         import httpx
 
         s = get_settings()
+        mask = make_mask(person_path, category)
+        mbuf = io.BytesIO()
+        if mask is not None:
+            mask.save(mbuf, "PNG")
         with open(person_path, "rb") as p, open(garment_path, "rb") as g:
             r = httpx.post(
                 s.tryon_http_url,
                 headers={"Authorization": f"Bearer {s.tryon_http_key}"} if s.tryon_http_key else {},
-                files={"person": p, "garment": g},
-                data={"category": category, "hq": str(hq).lower()},
+                files={"person": p, "garment": g, **({"mask": ("mask.png", mbuf.getvalue(), "image/png")} if mask is not None else {})},
+                data={"category": category, "hq": str(hq).lower(),
+                      "cloth_type": cloth_type(category),          # CatVTON: upper | lower | overall
+                      "steps": str(int(s.tryon_steps) + (8 if hq else 0))},
                 timeout=180,
             )
         r.raise_for_status()
@@ -247,6 +294,23 @@ class HFSpaceEngine(BaseEngine):
 
         s = get_settings()
         kwargs = {"hf_token": s.hf_token} if s.hf_token else {}
+        desc = ((adjust or {}).get("description") or "").strip() or f"a photo of a {category}"
+        with Image.open(person_path) as _im:                # the Space wants 3:4; crop only when the photo is not already ~3:4
+            crop = abs(_im.width / _im.height - 0.75) > 0.05
+        orig_person = person_path
+        mask = make_mask(person_path, category)
+        tmp = None
+        if mask is not None:                       # pre-fit person + mask to the 768x1024 the Space works at, then hand over our own mask
+            import tempfile
+
+            P = _load(person_path)
+            P = P.resize((768, 1024), Image.LANCZOS)
+            M = mask.resize((768, 1024), Image.NEAREST)
+            rgba = Image.merge("RGBA", (M, M, M, M))             # white + opaque where we want repainting, transparent elsewhere
+            tmp = tempfile.mkdtemp()
+            person_path = f"{tmp}/person.png"; P.save(person_path)
+            layer_path = f"{tmp}/mask.png"; rgba.save(layer_path)
+            crop = False
         last = None
         for attempt in range(3):
             try:
@@ -255,11 +319,11 @@ class HFSpaceEngine(BaseEngine):
                 except TypeError:  # newer gradio_client renamed hf_token -> token
                     client = Client(s.tryon_hf_space, **({"token": s.hf_token} if s.hf_token else {}))
                 result = client.predict(
-                    dict={"background": handle_file(person_path), "layers": [], "composite": None},
+                    dict={"background": handle_file(person_path), "layers": [handle_file(layer_path)] if mask is not None else [], "composite": None},
                     garm_img=handle_file(garment_path),
-                    garment_des=f"a photo of a {category}",
-                    is_checked=True,        # auto-generate the mask
-                    is_checked_crop=True,   # auto-crop to the person
+                    garment_des=desc,
+                    is_checked=mask is None,        # True = the Space auto-generates the mask; False = use ours
+                    is_checked_crop=crop,   # auto-crop/resize to 3:4 when needed
                     denoise_steps=int(s.hf_denoise_steps) + (10 if hq else 0),
                     seed=42,
                     api_name="/tryon",
@@ -269,6 +333,18 @@ class HFSpaceEngine(BaseEngine):
                 return Image.open(result).convert("RGB")
             except Exception as e:  # noqa: BLE001  (queue full, quota, timeout...)
                 last = e
+                if "quota" in str(e).lower():       # retrying cannot help: tell the user what to do
+                    raise RuntimeError(
+                        "Hugging Face ZeroGPU daily quota used up (" + str(e)[:160] + "). Fix: put a free HF token in .env as HF_TOKEN=hf_... "
+                        "(more quota, and a PRO account gets ~8x), wait for the reset, or run CatVTON on your own GPU (gpu_service/) with TRYON_ENGINE=catvton.") from e
+                if mask is not None:               # our custom mask was rejected / failed -> retry at once with the Space's own auto-mask
+                    import logging
+
+                    logging.getLogger("tryon.engine").warning("custom mask call failed (%s); retrying with auto-mask", str(e)[:200])
+                    mask, person_path = None, orig_person
+                    with Image.open(person_path) as _im:
+                        crop = abs(_im.width / _im.height - 0.75) > 0.05
+                    continue
                 time.sleep(3 * (attempt + 1))
         raise RuntimeError(f"AI try-on service failed: {str(last)[:300]}")
 
@@ -284,15 +360,19 @@ class FallbackEngine(BaseEngine):
 
         try:
             return self.primary.run(person_path, garment_path, category, hq=hq, adjust=adjust)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
             logging.getLogger("tryon.engine").exception("AI engine failed, using overlay fallback")
-            return self.backup.run(person_path, garment_path, category, hq=hq, adjust=adjust)
+            img = self.backup.run(person_path, garment_path, category, hq=hq, adjust=adjust)
+            img.info["fallback"] = str(e)[:300]          # the job records this so the user is told it is NOT the AI result
+            return img
 
 
 def get_engine() -> BaseEngine:
     s = get_settings()
     if s.tryon_engine == "http" and s.tryon_http_url:
         primary: BaseEngine = HttpEngine()
+    elif s.tryon_engine in ("catvton", "fashn") and s.tryon_http_url:
+        primary = HttpEngine()      # run gpu_service/ (CatVTON) and point TRYON_HTTP_URL at it
     elif s.tryon_engine == "hf":
         primary = HFSpaceEngine()
     else:

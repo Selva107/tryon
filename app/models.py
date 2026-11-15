@@ -1,7 +1,7 @@
 import enum
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Enum, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -47,6 +47,20 @@ class Garment(Base):
     image_path: Mapped[str] = mapped_column(String(300))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     color_hex: Mapped[str | None] = mapped_column(String(7), nullable=True)   # dominant colour (cached, used by recommendations)
+    # --- storefront fields
+    brand: Mapped[str] = mapped_column(String(80), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    price: Mapped[int] = mapped_column(Integer, default=0)          # selling price, whole currency units (INR)
+    mrp: Mapped[int] = mapped_column(Integer, default=0)            # list price before discount
+    gender: Mapped[str] = mapped_column(String(12), default="unisex", index=True)   # men | women | unisex
+    fabric: Mapped[str] = mapped_column(String(80), default="")
+    fit_type: Mapped[str] = mapped_column(String(16), default="regular")   # slim | regular | relaxed | oversized
+    elasticity: Mapped[float] = mapped_column(Float, default=0.1)   # 0 rigid .. 1 very stretchy (used by the Fit Score)
+    occasions: Mapped[str] = mapped_column(String(160), default="")  # csv: casual,work,party,wedding,ethnic,sport
+    tags: Mapped[str] = mapped_column(String(200), default="")       # csv free tags
+    sizes: Mapped[str] = mapped_column(Text, default="[]")           # JSON [{size, stock, chart:{shoulder,chest,waist,hip,length}}]
+    rating: Mapped[float] = mapped_column(Float, default=0.0)
+    rating_count: Mapped[int] = mapped_column(Integer, default=0)
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -93,3 +107,66 @@ class BodyProfile(Base):
     depth_ratio: Mapped[float | None] = mapped_column(Float, nullable=True)  # chest depth / chest width, drives 3D torso thickness
     size: Mapped[str | None] = mapped_column(String(8), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class WishlistItem(Base):
+    __tablename__ = "wishlist_items"
+    __table_args__ = (UniqueConstraint("user_id", "garment_id", name="uq_wish"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    garment_id: Mapped[int] = mapped_column(ForeignKey("garments.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    garment = relationship("Garment")
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+    __table_args__ = (UniqueConstraint("user_id", "garment_id", "size", name="uq_cart"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    garment_id: Mapped[int] = mapped_column(ForeignKey("garments.id"))
+    size: Mapped[str] = mapped_column(String(12))
+    qty: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    garment = relationship("Garment")
+
+
+class Order(Base):
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="placed")
+    subtotal: Mapped[int] = mapped_column(Integer)
+    discount: Mapped[int] = mapped_column(Integer, default=0)
+    shipping: Mapped[int] = mapped_column(Integer, default=0)
+    total: Mapped[int] = mapped_column(Integer)
+    coupon: Mapped[str] = mapped_column(String(20), default="")
+    payment_method: Mapped[str] = mapped_column(String(12), default="cod")
+    address: Mapped[str] = mapped_column(Text, default="{}")       # JSON snapshot
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    items = relationship("OrderItem", cascade="all, delete-orphan")
+
+
+class OrderItem(Base):
+    __tablename__ = "order_items"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
+    garment_id: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String(160))
+    brand: Mapped[str] = mapped_column(String(80), default="")
+    size: Mapped[str] = mapped_column(String(12))
+    qty: Mapped[int] = mapped_column(Integer)
+    price: Mapped[int] = mapped_column(Integer)                    # unit price at purchase time
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+    __table_args__ = (UniqueConstraint("user_id", "garment_id", name="uq_review"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    garment_id: Mapped[int] = mapped_column(ForeignKey("garments.id"), index=True)
+    rating: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(120), default="")
+    text: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    user = relationship("User")

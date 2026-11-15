@@ -1,3 +1,8 @@
 -r requirements.txt
-# Only for TRYON_ENGINE=hf (Hugging Face Space client)
+# AI engines: HF Space client + our own pose / human-parsing / mask pipeline (app/parsing.py)
 gradio_client>=1.3
+mediapipe
+opencv-python-headless
+transformers
+torch
+numpy

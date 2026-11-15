@@ -5,6 +5,7 @@ import tempfile
 _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/t.db"
 os.environ["STORAGE_DIR"] = f"{_tmp}/storage"
+os.environ["SEED_DEMO"] = "false"
 os.environ["SECRET_KEY"] = "test-secret-key-test-secret-key-123"
 
 import pytest  # noqa: E402
@@ -193,3 +194,26 @@ def test_recommendations_and_new_categories(c):
     assert c.get("/api/recommend?garment_ids=999999", headers=adm).status_code == 404
     assert c.get("/api/recommend?garment_ids=abc", headers=adm).status_code == 422
     assert c.get(f"/api/recommend?garment_ids={ids['shirt']}").status_code == 401
+
+
+def test_storefront_flow(c):
+    """Public browse -> signup -> bag -> order (needs the demo catalog)."""
+    from app.db import SessionLocal
+    from app.seed import seed_demo
+    with SessionLocal() as db:
+        seed_demo(db)
+    r = c.get("/api/shop/products?page_size=5")
+    assert r.status_code == 200 and r.json()["items"]
+    gid = r.json()["items"][0]["id"]
+    assert c.get(f"/api/shop/products/{gid}/image").status_code == 200
+    assert c.get("/api/shop/facets").json()["categories"]
+    c.post("/api/auth/register", json={"email": "shopper@example.com", "password": "Shopper@12345", "full_name": "S"})
+    tok = c.post("/api/auth/login", json={"email": "shopper@example.com", "password": "Shopper@12345"}).json()["access_token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    size = c.get(f"/api/shop/products/{gid}").json()["sizes"][0]["size"]
+    assert c.post("/api/shop/bag", json={"garment_id": gid, "size": size, "qty": 1}, headers=h).status_code == 201
+    assert c.get("/api/shop/bag", headers=h).json()["count"] == 1
+    addr = {"name": "Test User", "phone": "9876543210", "line1": "1 Main St", "city": "Chennai", "state": "TN", "pincode": "600001"}
+    o = c.post("/api/shop/orders", json={"address": addr, "payment_method": "cod"}, headers=h)
+    assert o.status_code == 201, o.text
+    assert c.get("/api/shop/bag", headers=h).json()["count"] == 0

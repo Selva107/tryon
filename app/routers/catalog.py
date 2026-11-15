@@ -37,7 +37,10 @@ def garment_image(gid: int, db: Session = Depends(get_db), _: User = Depends(req
     g = db.get(Garment, gid)
     if not g:
         raise HTTPException(404, "Not found")
-    return FileResponse(storage.abs_path(g.image_path))
+    p = storage.abs_path(g.image_path)
+    if not p.exists():
+        raise HTTPException(404, "Garment image file is missing on disk (re-upload it or reset the demo data)")
+    return FileResponse(p)
 
 
 @router.get("/{gid}/cutout")
@@ -50,6 +53,8 @@ def garment_cutout(gid: int, db: Session = Depends(get_db), _: User = Depends(re
     g = db.get(Garment, gid)
     if not g:
         raise HTTPException(404, "Not found")
+    if not storage.abs_path(g.image_path).exists():
+        raise HTTPException(404, "Garment image file is missing on disk (re-upload it or reset the demo data)")
     out = storage.abs_path(f"cutouts/{gid}_v2.png")  # v2: GrabCut + defringe (old caches ignored)
     if not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)

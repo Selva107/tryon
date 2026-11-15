@@ -149,6 +149,32 @@ garment or simulate real cloth. `frontend/tryon3d.js` and `avatar3d.js` (the old
   and enlarges touch targets. Pose detection and rendering run on the phone; video is never uploaded.
 - Scan tips: prop the phone ~2.5 m away at chest height, plain background, whole body in frame.
 
+## 5d. Storefront + paper-based features
+
+* `/` is a Myntra/Nike-style store ("DRAPE" - an original demo brand): home, filters, sorting, product page with size chart, **Fit Score / Style Score / Total (0.55 fit + 0.45 style)** from the IEEE smart-mirror paper (`app/scoring.py`), wishlist, bag, coupons (`WELCOME10`, `FIT100`), demo checkout (no payment taken), orders, reviews.
+* `/studio` is the live try-on; the store links to it with `?wear=ID&size=M` and it shows fit + "Add to bag".
+* Two tiers as in the paper: instant in-browser warp (Tier 1) and an optional diffusion engine (Tier 2).
+  `TRYON_ENGINE=catvton` + `TRYON_HTTP_URL` uses `gpu_service/server.py` (CatVTON, `cloth_type` upper/lower/overall, `TRYON_STEPS=16` as in EfficientVITON). **Needs an NVIDIA GPU; untested in the build sandbox.**
+* Demo catalog: `SEED_DEMO=true` (default). Set `false` in production. Delete the old `tryon.db` or let the additive migration run.
+* Not implemented: MOFA-VTON tuck/hem controls and the Street-TryOn/Any2Any in-the-wild models (engine-side only).
+
+### Photorealistic output (like the IDM-VTON Space)
+1. `pip install -r requirements-ai.txt`, then test the free Space alone: `python tools/try_space.py person.jpg garment.jpg out.jpg "Short Sleeve Round Neck T-shirt"`.
+2. In `.env`: `TRYON_ENGINE=hf`, `TRYON_HF_SPACE=yisol/IDM-VTON`, optional `HF_TOKEN`. Restart, then use **Studio-quality (AI)** in the Try on tab (upload a front-facing full-body photo, pick ONE top). If the Space is busy or fails, the app falls back to the built-in overlay (check the server log).
+
+### Pose + human parsing + agnostic mask (IDM-VTON / CatVTON recipe)
+`app/parsing.py`: MediaPipe pose -> OpenPose-18 keypoints, SegFormer human parsing, then an **agnostic mask** (old top + both arms for `upper`, trousers + legs for `lower`, everything for `overall`; face, hair, hands, shoes and the other half of the body are kept). Sleeves are in the mask, so a long sleeve can be replaced by a bare arm. The AI engines use this mask automatically (`TRYON_CUSTOM_MASK=true`); the "Preview pose - parsing - mask" button in the Try on tab shows each stage. Needs `pip install -r requirements-ai.txt` and internet on first use (model downloads). If anything fails the engine falls back to its own auto-mask. The mask maths is unit-tested (`tests/test_parsing.py`); the model calls could not be run in the build sandbox.
+
+### Open-source models on your own GPU
+See `docs/LOCAL_GPU.md`: **FASHN VTON v1.5** (`gpu_service/fashn_server.py`, Apache-2.0, `TRYON_ENGINE=fashn`) or **CatVTON** (`gpu_service/server.py`, non-commercial, `TRYON_ENGINE=catvton`). Both untested in the build sandbox.
+
+### Free GPU (Colab / Kaggle) for CatVTON
+Open `colab/catvton_free_gpu.ipynb` in Google Colab (T4 GPU) or Kaggle, run all cells, copy the printed `TRYON_ENGINE / TRYON_HTTP_URL / TRYON_HTTP_KEY` lines into `.env`, restart the app. The app sends the person, garment and its own pose+parsing mask; the notebook returns the try-on image. Free sessions time out, so re-run and update the URL when needed. Untested by the author (no GPU in the build sandbox).
+
+### Photo try-on and datasets
+* **"Try it on (fits your size)"** now runs in the browser with the same pose-based fitting as the live camera (top + bottom together, size chart vs your body), so garments are worn, not pasted. "Studio-quality (AI)" still uses the server engine (IDM-VTON / CatVTON).
+* **Dress Code dataset** is licence-gated (request form on github.com/aimagelab/dress-code), so it is not bundled. `tools/dresscode_eval.py` runs the engine on its test pairs for visual checks. Training a diffusion model on it needs a GPU and the CatVTON/IDM-VTON training code; the geometric fitting needs no training.
+
 ## 6. Next steps for scale
 S3 for storage · Alembic migrations · Celery/RQ if you want retries and priorities ·
 Prometheus metrics · CDN for catalog images · GPU workers for the model.

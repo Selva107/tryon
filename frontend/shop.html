@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DRAPE — try it on before you buy</title>
+<style>
+:root{--ink:#111;--muted:#6b6b6b;--line:#e8e8e8;--bg:#fff;--soft:#f5f5f3;--accent:#ff3f6c;--accent2:#ff905a;--ok:#0c8a5b;--warn:#d98200;--bad:#c62828;--r:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:64px}
+a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit}
+button{cursor:pointer} .hide{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+/* header */
+header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:22px;height:64px}
+.logo{font-weight:900;font-size:24px;letter-spacing:3px}
+.logo b{color:var(--accent)}
+.nav{display:flex;gap:20px;font-weight:700;font-size:13px;letter-spacing:.8px;text-transform:uppercase}
+.nav a{padding:22px 0;border-bottom:3px solid transparent} .nav a:hover,.nav a.on{border-color:var(--accent)}
+.search{flex:1;max-width:520px;position:relative}
+.search input{width:100%;height:42px;border:0;background:var(--soft);border-radius:8px;padding:0 14px 0 40px;outline:none}
+.search input:focus{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.search svg{position:absolute;left:12px;top:11px}
+.icons{display:flex;gap:6px;margin-left:auto}
+.ico{position:relative;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;background:none;border:0;color:var(--ink)}
+.ico:hover{background:var(--soft)} .ico svg{width:22px;height:22px}
+.badge{position:absolute;top:0;right:4px;background:var(--accent);color:#fff;border-radius:99px;min-width:17px;height:17px;font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.promo{background:var(--ink);color:#fff;text-align:center;font-size:12px;padding:7px 12px;letter-spacing:.4px}
+.promo b{color:var(--accent2)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 26px;border-radius:8px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:13px}
+.btn:hover{opacity:.9} .btn.ghost{background:#fff;color:var(--ink)} .btn.pink{background:var(--accent);border-color:var(--accent)}
+.btn.block{width:100%} .btn:disabled{opacity:.45;cursor:not-allowed} .btn.sm{height:36px;padding:0 14px;font-size:12px}
+/* hero */
+.hero{position:relative;min-height:440px;border-radius:0 0 var(--r) var(--r);background:linear-gradient(115deg,#111 0%,#2a1630 55%,#ff3f6c 130%);color:#fff;overflow:hidden;display:flex;align-items:center}
+.hero .in{padding:48px 0;max-width:620px;position:relative;z-index:2}
+.hero h1{font-size:clamp(38px,6vw,78px);line-height:.95;margin:0 0 16px;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--accent2)}
+.hero p{font-size:17px;color:#e3d9e6;margin:0 0 26px;max-width:480px}
+.hero .imgs{position:absolute;right:3%;top:50%;transform:translateY(-50%);display:flex;gap:14px;z-index:1}
+.hero .imgs img{width:210px;height:260px;object-fit:contain;background:rgba(255,255,255,.1);border-radius:16px;padding:12px;backdrop-filter:blur(2px)}
+.hero .imgs img:nth-child(2){transform:translateY(34px)} .hero .imgs img:nth-child(3){transform:translateY(-14px)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0}
+.step{background:var(--soft);border-radius:var(--r);padding:18px} .step b{display:block;font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
+h2.sec{font-size:24px;font-weight:900;letter-spacing:-.4px;text-transform:uppercase;margin:38px 0 14px;display:flex;justify-content:space-between;align-items:baseline}
+h2.sec a{font-size:13px;letter-spacing:.5px;color:var(--accent);font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.tile{position:relative;border-radius:var(--r);overflow:hidden;background:var(--soft);aspect-ratio:4/5;display:flex;align-items:flex-end}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:18px 18px 54px;transition:transform .3s}
+.tile:hover img{transform:scale(1.06)}
+.tile span{position:relative;width:100%;padding:12px 14px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;background:linear-gradient(transparent,rgba(255,255,255,.95) 40%)}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.row .card{flex:0 0 220px;scroll-snap-align:start}
+.usp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:34px 0}
+.usp div{border:1px solid var(--line);border-radius:var(--r);padding:16px;font-size:13px;color:var(--muted)} .usp b{display:block;color:var(--ink);font-size:14px}
+/* listing */
+.crumbs{font-size:12px;color:var(--muted);margin:16px 0 4px}
+.listhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px}
+.listhead h1{font-size:20px;margin:0;font-weight:900;text-transform:uppercase} .listhead small{color:var(--muted)}
+.listhead select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;margin-left:auto}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:start}
+.filters{position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;padding-right:6px}
+.fgroup{border-bottom:1px solid var(--line);padding:14px 0} .fgroup h4{margin:0 0 10px;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.fgroup label{display:flex;align-items:center;gap:9px;padding:4px 0;cursor:pointer;font-size:14px} .fgroup label small{color:var(--muted);margin-left:auto}
+.fgroup input[type=checkbox],.fgroup input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px} .sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;position:relative}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px} .chip{border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;background:#fff;cursor:pointer;font-weight:600}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.price2{display:flex;gap:8px;align-items:center} .price2 input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.active{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px} .active .chip{background:var(--soft)} .active .chip:after{content:" ✕";font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 16px}
+.card{position:relative;cursor:pointer;display:block}
+.card .im{position:relative;aspect-ratio:4/5;background:var(--soft);border-radius:10px;overflow:hidden}
+.card .im img{width:100%;height:100%;object-fit:contain;padding:16px;transition:transform .35s}
+.card:hover .im img{transform:scale(1.05)}
+.card .rate{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.95);border-radius:4px;padding:2px 7px;font-size:12px;font-weight:800;display:flex;gap:5px;align-items:center}
+.card .rate i{color:var(--ok);font-style:normal} .card .rate span{color:var(--muted);font-weight:600;border-left:1px solid var(--line);padding-left:5px}
+.heart{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.95);border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.heart svg{width:19px;height:19px;fill:none;stroke:#222;stroke-width:2} .heart.on svg{fill:var(--accent);stroke:var(--accent)}
+.fitpill{position:absolute;left:8px;top:8px;background:var(--ok);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800}
+.fitpill.mid{background:var(--warn)} .fitpill.low{background:var(--bad)}
+.card .hov{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);padding:8px 10px;font-size:12px;transform:translateY(100%);transition:transform .25s;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card:hover .hov{transform:none} .card .hov b{font-size:11px;color:var(--muted)}
+.card .meta{padding:10px 2px 0} .card .brand{font-weight:900;font-size:14px} .card .nm{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:3px;flex-wrap:wrap} .price b{font-size:15px} .price s{color:var(--muted);font-size:13px} .price em{font-style:normal;color:var(--accent2);font-weight:800;font-size:13px}
+.skel{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(90deg,#f1f1ef 25%,#e8e8e5 37%,#f1f1ef 63%);background-size:400% 100%;animation:sh 1.3s infinite}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.empty{text-align:center;padding:70px 10px;color:var(--muted)} .empty h3{color:var(--ink);margin:10px 0}
+/* PDP */
+.pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;margin-top:10px}
+.gallery{background:var(--soft);border-radius:var(--r);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;position:relative;max-height:680px;width:100%}
+.gallery img{max-width:88%;max-height:88%;object-fit:contain}
+.pdp h1{font-size:26px;margin:0;font-weight:900} .pdp .nm{font-size:18px;color:var(--muted);margin:2px 0 12px;font-weight:400}
+.ratebox{display:inline-flex;gap:8px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-weight:800;font-size:14px;align-items:center} .ratebox i{color:var(--ok);font-style:normal} .ratebox span{color:var(--muted);font-weight:500;border-left:1px solid var(--line);padding-left:8px}
+.pdp .pr{display:flex;align-items:baseline;gap:12px;margin:16px 0 2px} .pdp .pr b{font-size:28px} .pdp .pr s{color:var(--muted);font-size:17px} .pdp .pr em{color:var(--accent2);font-style:normal;font-weight:900;font-size:18px}
+.tax{font-size:12px;color:var(--ok);font-weight:700;margin-bottom:18px}
+.pdp h4{font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center} .pdp h4 a{color:var(--accent);font-size:12px;cursor:pointer;letter-spacing:.3px}
+.sizes{display:flex;flex-wrap:wrap;gap:10px}
+.size{min-width:64px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;text-align:center;font-weight:800;position:relative;line-height:1.15}
+.size small{display:block;font-weight:700;font-size:11px;color:var(--ok);margin-top:3px} .size small.mid{color:var(--warn)} .size small.low{color:var(--bad)}
+.size:hover{border-color:var(--ink)} .size.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--accent)}
+.size.out{color:#aaa;background:repeating-linear-gradient(135deg,#fafafa,#fafafa 6px,#f0f0f0 6px,#f0f0f0 12px);cursor:not-allowed;text-decoration:line-through}
+.size .rec{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;font-size:9px;padding:1px 7px;border-radius:99px;white-space:nowrap;letter-spacing:.3px}
+.cta{display:flex;gap:12px;margin:22px 0} .cta .btn{flex:1}
+.tryon{background:linear-gradient(100deg,#111,#3a1236);color:#fff;border-radius:var(--r);padding:16px 18px;display:flex;gap:14px;align-items:center;margin:8px 0}
+.tryon b{display:block;font-size:15px} .tryon span{font-size:12px;color:#d9ccd9}
+.panel{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:16px 0}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),#eee 0);display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto}
+.ring:before{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%} .ring b{position:relative;font-size:22px} .ring small{position:relative;display:block;font-size:10px;color:var(--muted);text-align:center;margin-top:-4px}
+.mini{display:flex;gap:10px;flex:1;min-width:200px} .mini div{flex:1;background:var(--soft);border-radius:10px;padding:10px;text-align:center;font-size:12px;color:var(--muted)} .mini b{display:block;color:var(--ink);font-size:19px}
+.dims{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px} .dims td,.dims th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left} .dims .t{color:var(--bad);font-weight:700} .dims .l{color:var(--warn);font-weight:700} .dims .o{color:var(--ok);font-weight:700}
+.bar{height:6px;border-radius:9px;background:#eee;overflow:hidden} .bar i{display:block;height:100%;background:var(--accent)}
+.note{font-size:12px;color:var(--muted)}
+.rv{border-bottom:1px solid var(--line);padding:12px 0} .rv b{font-size:14px} .rv small{color:var(--muted)} .ver{color:var(--ok);font-weight:700}
+.stars{display:flex;gap:4px;margin:6px 0} .stars button{background:none;border:0;font-size:26px;color:#ccc;padding:0} .stars button.on{color:#f5a623}
+textarea,.in{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff} textarea{min-height:80px}
+/* bag/checkout */
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+.line{display:grid;grid-template-columns:96px 1fr auto;gap:14px;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.line img{width:96px;height:120px;object-fit:contain;background:var(--soft);border-radius:8px;padding:6px}
+.line select{height:34px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 6px;margin-right:8px} .line .rm{background:none;border:0;color:var(--muted);font-size:18px}
+.sum{border:1px solid var(--line);border-radius:var(--r);padding:18px;position:sticky;top:84px} .sum h4{margin:0 0 12px;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.sum .r{display:flex;justify-content:space-between;padding:5px 0;font-size:14px} .sum .r.t{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:900;font-size:17px} .sum .g{color:var(--ok)}
+.free{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px} .form .full{grid-column:1/-1} .form label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.pay label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;cursor:pointer} .pay input{accent-color:var(--accent)}
+.ok-ico{width:72px;height:72px;border-radius:50%;background:var(--ok);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.ord{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px} .ord .hd{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pill{display:inline-block;background:#e7f6ee;color:var(--ok);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
+.recs .sub{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 6px}
+.rchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:5px 11px;margin:0 6px 6px 0;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+/* overlays */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:#fff;border-radius:16px;max-width:430px;width:100%;max-height:92vh;overflow:auto;padding:26px;position:relative} .sheet.wide{max-width:640px}
+.sheet h3{margin:0 0 4px;font-size:22px;font-weight:900} .sheet .x{position:absolute;right:12px;top:10px;background:none;border:0;font-size:22px}
+.tabs{display:flex;gap:0;margin:14px 0} .tabs button{flex:1;height:42px;border:0;border-bottom:3px solid var(--line);background:none;font-weight:800} .tabs button.on{border-color:var(--accent)}
+.fld{margin-bottom:10px} .fld input{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.err{background:#fdecea;color:var(--bad);padding:8px 12px;border-radius:8px;font-size:13px;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;z-index:80;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center}
+.toast a{color:var(--accent2);font-weight:800}
+footer{margin-top:60px;background:var(--soft);padding:34px 0;color:var(--muted);font-size:13px} footer b{color:var(--ink)}
+.drawer{display:none}
+.mtabs{display:none}
+.filterbtn{display:none}
+@media(max-width:900px){
+  .wrap{padding:0 14px} .nav,.search.full{display:none} .top{gap:10px;height:56px} .logo{font-size:20px}
+  .search{max-width:none} .icons .ico span{display:none} .ico{padding:6px}
+  .layout{grid-template-columns:1fr} .filters{display:none} .filterbtn{display:inline-flex}
+  .drawer.open{display:block;position:fixed;inset:0;z-index:70;background:#fff;overflow:auto;padding:16px 16px 90px}
+  .drawer .bar2{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px}
+  .hero{min-height:380px} .hero .imgs{display:none} .steps{grid-template-columns:1fr 1fr}
+  .pdp,.cols{grid-template-columns:1fr;gap:18px} .gallery{aspect-ratio:1/1.05} .sum{position:static}
+  .grid{grid-template-columns:repeat(2,1fr);gap:16px 10px} .card .hov{display:none}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .mtabs a{flex:1;text-align:center;padding:8px 0 6px;font-size:10px;font-weight:700;color:var(--muted);position:relative} .mtabs a.on{color:var(--accent)} .mtabs svg{width:22px;height:22px;display:block;margin:0 auto 2px}
+  .mtabs .badge{right:22%;top:2px}
+  .cta{position:fixed;left:0;right:0;bottom:56px;background:#fff;padding:10px 14px;margin:0;border-top:1px solid var(--line);z-index:35}
+  body{padding-bottom:70px} .toast{bottom:130px} .form{grid-template-columns:1fr}
+  .line{grid-template-columns:78px 1fr auto} .line img{width:78px;height:98px}
+}
+</style>
+</head>
+<body>
+<div class="promo">FREE SHIPPING ABOVE <b>₹999</b> · USE <b>WELCOME10</b> FOR 10% OFF · <b>VIRTUAL TRY-ON</b> ON EVERY PRODUCT</div>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#/">DRAP<b>E</b></a>
+    <nav class="nav" id="nav">
+      <a href="#/shop?gender=men" data-k="men">Men</a><a href="#/shop?gender=women" data-k="women">Women</a>
+      <a href="#/shop?category=kurta,saree,palazzo&occasion=ethnic" data-k="ethnic">Ethnic</a>
+      <a href="#/shop?on_sale=1&sort=discount" data-k="sale" style="color:var(--accent)">Sale</a>
+      <a href="/studio" data-k="studio">Try-On Studio</a>
+    </nav>
+    <form class="search" id="searchForm" autocomplete="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#777" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search for shirts, jeans, kurtas, brands…" enterkeyhint="search">
+    </form>
+    <div class="icons">
+      <button class="ico" id="icoUser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span id="userLbl">Profile</span></button>
+      <a class="ico" href="#/wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.700-8 11-8 11z"/></svg><span>Wishlist</span><i class="badge hide" id="bWish"></i></a>
+      <a class="ico" href="#/bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Bag</span><i class="badge hide" id="bBag"></i></a>
+    </div>
+  </div>
+</header>
+<main id="view"></main>
+<footer><div class="wrap"><b>DRAPE</b> — a demo storefront. Orders here are simulated: no payment is taken and nothing is shipped. Virtual try-on runs in your browser; your camera video never leaves your device.</div></footer>
+<nav class="mtabs" id="mtabs">
+  <a href="#/" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10H3z"/></svg>Home</a>
+  <a href="#/shop" data-k="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Shop</a>
+  <a href="/studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Try-On</a>
+  <a href="#/wishlist" data-k="wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.700-8 11-8 11z"/></svg>Wishlist<i class="badge hide" id="bWish2"></i></a>
+  <a href="#/bag" data-k="bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Bag<i class="badge hide" id="bBag2"></i></a>
+</nav>
+<div id="modalRoot"></div><div id="toastRoot"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+let tokens=JSON.parse(localStorage.getItem("tokens")||"null"), user=null, wish=new Set(), bagCount=0, facets=null, profile=null;
+
+/* ---------- api ---------- */
+async function api(path,opts={},retry=true){
+  opts.headers=Object.assign({},opts.headers,tokens?{Authorization:"Bearer "+tokens.access_token}:{});
+  if(opts.json!==undefined){ opts.headers["Content-Type"]="application/json"; opts.body=JSON.stringify(opts.json); delete opts.json; }
+  let r=await fetch(path,opts);
+  if(r.status===401&&tokens&&retry){
+    const rr=await fetch("/api/auth/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refresh_token:tokens.refresh_token})});
+    if(rr.ok){ tokens=await rr.json(); localStorage.setItem("tokens",JSON.stringify(tokens)); return api(path,opts,false); }
+    signOut(true); throw new Error("Session expired — please sign in again");
+  }
+  if(!r.ok){ let d=""; try{ d=(await r.json()).detail }catch{}; throw new Error(typeof d==="string"?d:(Array.isArray(d)?d.map(x=>x.msg).join("; "):r.statusText)); }
+  return r.status===204?null:r.json();
+}
+function toast(msg,link){ const t=document.createElement("div"); t.className="toast"; t.innerHTML=esc(msg)+(link?` <a href="${link[1]}">${esc(link[0])}</a>`:""); $("#toastRoot").appendChild(t); setTimeout(()=>t.remove(),3800); }
+function modal(html,wide){ const m=document.createElement("div"); m.className="modal"; m.innerHTML=`<div class="sheet ${wide?"wide":""}"><button class="x" aria-label="Close">✕</button>${html}</div>`;
+  m.onclick=e=>{ if(e.target===m||e.target.classList.contains("x")) m.remove(); }; $("#modalRoot").appendChild(m); return m; }
+const heartSvg='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.6 4.6 0 018-3 4.6 4.6 0 018 3c0 5.700-8 11-8 11z"/></svg>';
+
+/* ---------- session ---------- */
+async function loadSession(){
+  if(!tokens){ user=null; return; }
+  try{ user=await api("/api/auth/me"); }catch{ user=null; return; }
+  try{ const w=await api("/api/shop/wishlist"); wish=new Set(w.map(x=>x.id)); }catch{}
+  try{ bagCount=(await api("/api/shop/bag")).count; }catch{}
+  try{ profile=await api("/api/profile"); }catch{ profile=null; }
+  paintBadges();
+}
+function paintBadges(){
+  $("#userLbl").textContent=user?(user.full_name||user.email.split("@")[0]).split(" ")[0].slice(0,10):"Profile";
+  for(const [id,n] of [["bWish",wish.size],["bWish2",wish.size],["bBag",bagCount],["bBag2",bagCount]]){ const b=$("#"+id); b.textContent=n; b.classList.toggle("hide",!n); }
+}
+function signOut(silent){ tokens=null; user=null; wish=new Set(); bagCount=0; profile=null; localStorage.removeItem("tokens"); paintBadges(); if(!silent) toast("Signed out"); route(); }
+function needLogin(then){
+  const m=modal(`<h3>Welcome to DRAPE</h3><p class="note" style="margin:0 0 4px">Sign in to save your bag, wishlist and body measurements.</p>
+    <div class="tabs"><button class="on" data-m="login">Sign in</button><button data-m="reg">Create account</button></div>
+    <form id="af"><div class="fld hide" id="fnF"><input id="fn" placeholder="Full name" autocomplete="name"></div>
+    <div class="fld"><input id="em" type="email" placeholder="Email" required autocomplete="email"></div>
+    <div class="fld"><input id="pw" type="password" placeholder="Password (min 8 characters)" required minlength="8" autocomplete="current-password"></div>
+    <div id="ae"></div><button class="btn pink block" id="ab">Continue</button></form>
+    <p class="note" style="margin-top:12px">Demo admin: <code>admin@example.com</code> / <code>Admin@12345</code> (change it in production).</p>`);
+  let mode="login";
+  m.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ mode=b.dataset.m; m.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b)); m.querySelector("#fnF").classList.toggle("hide",mode!=="reg"); });
+  m.querySelector("#af").onsubmit=async e=>{
+    e.preventDefault(); const email=m.querySelector("#em").value, password=m.querySelector("#pw").value, bt=m.querySelector("#ab"); bt.disabled=true;
+    try{
+      if(mode==="reg") await api("/api/auth/register",{method:"POST",json:{email,password,full_name:m.querySelector("#fn").value}});
+      tokens=await api("/api/auth/login",{method:"POST",json:{email,password}}); localStorage.setItem("tokens",JSON.stringify(tokens));
+      await loadSession(); m.remove(); toast("Signed in"); if(then) then(); else route();
+    }catch(err){ m.querySelector("#ae").innerHTML=`<div class="err">${esc(err.message)}</div>`; bt.disabled=false; }
+  };
+}
+$("#icoUser").onclick=()=>{ user?location.hash="#/account":needLogin(); };
+const guard=fn=>(...a)=>user?fn(...a):needLogin(()=>fn(...a));
+
+/* ---------- wishlist ---------- */
+const toggleWish=guard(async(id,btn)=>{
+  try{
+    if(wish.has(id)){ await api("/api/shop/wishlist/"+id,{method:"DELETE"}); wish.delete(id); toast("Removed from wishlist"); }
+    else{ await api("/api/shop/wishlist/"+id,{method:"PUT"}); wish.add(id); toast("Saved to wishlist ♥",["View","#/wishlist"]); }
+    paintBadges(); $$(`[data-heart="${id}"]`).forEach(b=>b.classList.toggle("on",wish.has(id)));
+    if(location.hash.startsWith("#/wishlist")) route();
+  }catch(e){ toast(e.message); }
+});
+
+/* ---------- product card ---------- */
+function fitPill(p){ if(p.fit_best==null) return ""; const s=Math.round(p.fit_best*100), c=s>=80?"":s>=60?"mid":"low"; return `<span class="fitpill ${c}">${s}% fit${p.fit_size?" · "+esc(p.fit_size):""}</span>`; }
+function card(p){
+  const sz=(p.sizes_available||[]).slice(0,6).map(s=>`<span>${esc(s)}</span>`).join(" · ");
+  return `<a class="card" href="#/p/${p.id}"><div class="im"><img loading="lazy" alt="${esc(p.name)}" src="${p.image_url}">
+    ${fitPill(p)}<button class="heart ${p.wishlisted||wish.has(p.id)?"on":""}" data-heart="${p.id}" aria-label="Wishlist">${heartSvg}</button>
+    ${p.rating_count?`<div class="rate">${p.rating.toFixed(1)} <i>★</i><span>${p.rating_count}</span></div>`:""}
+    <div class="hov"><b>SIZES</b> ${sz||"Out of stock"}</div></div>
+    <div class="meta"><div class="brand">${esc(p.brand||"DRAPE")}</div><div class="nm">${esc(p.name)}</div>
+    <div class="price"><b>${inr(p.price)}</b>${p.discount_pct?`<s>${inr(p.mrp)}</s><em>(${p.discount_pct}% OFF)</em>`:""}</div></div></a>`;
+}
+function bindCards(root){ root.querySelectorAll("[data-heart]").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); toggleWish(+b.dataset.heart); }); }
+
+/* ---------- router ---------- */
+const parseHash=()=>{ const h=location.hash.slice(1)||"/"; const [path,qs]=h.split("?"); return {path, q:Object.fromEntries(new URLSearchParams(qs||""))}; };
+function setActive(k){ $$("#nav a,#mtabs a").forEach(a=>a.classList.toggle("on",a.dataset.k===k)); }
+async function route(){
+  const {path,q}=parseHash(); window.scrollTo(0,0); const v=$("#view");
+  try{
+    if(path==="/"||path===""){ setActive("home"); await pageHome(v); }
+    else if(path==="/shop"){ setActive(q.gender||(q.on_sale?"sale":"shop")); await pageList(v,q); }
+    else if(path.startsWith("/p/")){ setActive(""); await pagePDP(v,+path.slice(3)); }
+    else if(path==="/bag"){ setActive("bag"); await pageBag(v); }
+    else if(path==="/wishlist"){ setActive("wishlist"); await pageWish(v); }
+    else if(path==="/checkout"){ setActive("bag"); await pageCheckout(v); }
+    else if(path==="/orders"){ setActive(""); await pageOrders(v); }
+    else if(path==="/account"){ setActive(""); await pageAccount(v); }
+    else v.innerHTML='<div class="wrap empty"><h3>Page not found</h3><a class="btn" href="#/">Back to home</a></div>';
+  }catch(e){ v.innerHTML=`<div class="wrap empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p><a class="btn" href="#/">Back to home</a></div>`; }
+}
+window.addEventListener("hashchange",route);
+$("#searchForm").onsubmit=e=>{ e.preventDefault(); const q=$("#q").value.trim(); location.hash="#/shop"+(q?"?q="+encodeURIComponent(q):""); $("#q").blur(); };
+
+/* ---------- home ---------- */
+const TILES=[["Tops & Tees","shirt,tshirt,top,blouse","tshirt"],["Hoodies & Jackets","hoodie,jacket,blazer,sweater","hoodie"],["Ethnic Wear","kurta,palazzo","kurta"],["Dresses","dress","dress"],["Jeans & Trousers","jeans,trousers","jeans"],["Skirts & Shorts","skirt,shorts,leggings","skirt"]];
+async function pageHome(v){
+  v.innerHTML=`<div class="wrap"><div class="hero"><div class="in" style="padding-left:40px"><h1>Try it on.<br><em>Then</em> buy it.</h1>
+    <p>See how it looks and fits on <b>you</b> with live camera try-on, matched to your measurements. Fewer returns, better outfits.</p>
+    <a class="btn pink" href="/studio">📷 Open Try-On Studio</a> <a class="btn ghost" href="#/shop" style="margin-left:8px">Shop new arrivals</a></div><div class="imgs" id="heroImgs"></div></div>
+    <div class="steps"><div class="step"><div class="n">1</div><b>Pick a piece</b>Browse tops, bottoms, dresses, ethnic wear.</div><div class="step"><div class="n">2</div><b>Try it on you</b>Live camera, runs privately on your device.</div>
+    <div class="step"><div class="n">3</div><b>Get your size</b>Fit Score from your body scan versus the size chart.</div><div class="step"><div class="n">4</div><b>Complete the look</b>Shoes, accessories and matching pieces.</div></div>
+    <h2 class="sec">Shop by category</h2><div class="tiles" id="tiles"></div>
+    <h2 class="sec">Trending now <a href="#/shop?sort=relevance">View all</a></h2><div class="row" id="rowTrend">${'<div class="card"><div class="skel"></div></div>'.repeat(5)}</div>
+    <div id="fitRow"></div>
+    <h2 class="sec">Deals you'll like <a href="#/shop?on_sale=1&sort=discount">View all</a></h2><div class="row" id="rowDeals"></div>
+    <div class="usp"><div><b>🚚 Free shipping</b>On orders above ₹999</div><div><b>↩️ Easy returns</b>Right size the first time with Fit Score</div><div><b>🔒 Private by design</b>Camera video stays in your browser</div><div><b>🎟️ WELCOME10</b>10% off up to ₹300 on orders above ₹499</div></div></div>`;
+  const [trend,deals]=await Promise.all([api("/api/shop/products?sort=relevance&page_size=12"),api("/api/shop/products?on_sale=1&sort=discount&page_size=12")]);
+  const items=trend.items;
+  $("#heroImgs").innerHTML=items.slice(0,3).map(p=>`<img alt="" src="${p.image_url}">`).join("");
+  $("#tiles").innerHTML=TILES.map(([t,cats,pick])=>{ const p=items.find(x=>x.category===pick)||items[0]; return `<a class="tile" href="#/shop?category=${cats}"><img alt="" src="${p?p.image_url:""}"><span>${t}</span></a>`; }).join("");
+  $("#rowTrend").innerHTML=trend.items.map(card).join(""); $("#rowDeals").innerHTML=deals.items.map(card).join("");
+  if(user&&trend.has_profile){ const fit=await api("/api/shop/products?sort=fit&page_size=12"); $("#fitRow").innerHTML=`<h2 class="sec">Best fit for you <a href="#/shop?sort=fit">View all</a></h2><div class="row" id="rowFit">${fit.items.map(card).join("")}</div>`; bindCards($("#rowFit")); }
+  else if(user) $("#fitRow").innerHTML=`<div class="panel" style="margin-top:30px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Get sizes that fit you</b><div class="note">Scan your body once in the Studio and every product shows a Fit Score for your measurements.</div></div><a class="btn" href="/studio">Scan my body</a></div>`;
+  bindCards(v);
+}
+
+/* ---------- listing ---------- */
+const SORT_LABEL={relevance:"Recommended",newest:"What's new",price_asc:"Price: low to high",price_desc:"Price: high to low",rating:"Customer rating",discount:"Better discount",fit:"Best fit for me"};
+const LIST_PARAMS=["q","gender","category","brand","color","size","occasion","min_price","max_price","on_sale","sort"];
+let listState={q:{},page:1};
+async function pageList(v,q){
+  if(!facets) facets=await api("/api/shop/facets");
+  listState={q:{...q},page:1};
+  const f=facets, sel=k=>new Set((listState.q[k]||"").split(",").filter(Boolean));
+  const title=q.q?`Results for “${esc(q.q)}”`:q.gender?esc(q.gender[0].toUpperCase()+q.gender.slice(1))+"'s clothing":q.on_sale?"Sale":"All clothing";
+  const group=(k,h,items,fmt)=>`<div class="fgroup"><h4>${h}</h4>${items.slice(0,9).map(it=>`<label><input type="checkbox" data-f="${k}" value="${esc(it.value)}" ${sel(k).has(it.value)?"checked":""}> ${esc(fmt?fmt(it.value):it.value)} <small>${it.count}</small></label>`).join("")}</div>`;
+  const filtersHtml=()=>`<div class="fgroup"><h4>Gender</h4>${["men","women"].map(g=>`<label><input type="radio" name="gen" data-r="gender" value="${g}" ${sel("gender").has(g)?"checked":""}> ${g[0].toUpperCase()+g.slice(1)}</label>`).join("")}<label><input type="radio" name="gen" data-r="gender" value="" ${!listState.q.gender?"checked":""}> All</label></div>
+    ${group("category","Categories",f.categories,c=>c[0].toUpperCase()+c.slice(1))}${group("brand","Brand",f.brands)}
+    <div class="fgroup"><h4>Price (₹)</h4><div class="price2"><input type="number" min="0" placeholder="Min" data-p="min_price" value="${esc(listState.q.min_price||"")}"> – <input type="number" min="0" placeholder="Max" data-p="max_price" value="${esc(listState.q.max_price||"")}"></div></div>
+    <div class="fgroup"><h4>Colour</h4><div class="swatches">${f.colors.map(c=>`<span class="sw ${sel("color").has(c.value)?"on":""}" data-c="${esc(c.value)}" title="${esc(c.value)}" style="background:${esc(c.hex)}"></span>`).join("")}</div></div>
+    <div class="fgroup"><h4>Size in stock</h4><div class="chips">${f.sizes.map(s=>`<span class="chip ${sel("size").has(s)?"on":""}" data-s="${esc(s)}">${esc(s)}</span>`).join("")}</div></div>
+    <div class="fgroup"><h4>Occasion</h4><div class="chips">${f.occasions.map(o=>`<span class="chip ${sel("occasion").has(o.value)?"on":""}" data-o="${esc(o.value)}">${esc(o.value)}</span>`).join("")}</div></div>
+    <div class="fgroup"><label><input type="checkbox" data-p2="on_sale" ${listState.q.on_sale?"checked":""}> On sale only</label></div>`;
+  v.innerHTML=`<div class="wrap"><div class="crumbs"><a href="#/">Home</a> / Shop</div>
+    <div class="listhead"><h1>${title}</h1><small id="cnt"></small><button class="btn ghost sm filterbtn" id="openF">Filters</button>
+    <select id="sort">${Object.entries(SORT_LABEL).map(([k,l])=>`<option value="${k}" ${(q.sort||"relevance")===k?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="active" id="active"></div>
+    <div class="layout"><aside class="filters" id="filters">${filtersHtml()}</aside><section><div class="grid" id="grid"></div><div style="text-align:center;margin:26px"><button class="btn ghost hide" id="more">Load more</button></div></section></div></div>
+    <div class="drawer" id="drawer"><h3 style="margin:0 0 8px">Filters</h3><div id="drawerBody"></div><div class="bar2"><button class="btn ghost" id="dClear" style="flex:1">Clear</button><button class="btn pink" id="dApply" style="flex:2">Show results</button></div></div>`;
+  const apply=(push=true)=>{ const p=new URLSearchParams(); for(const k of LIST_PARAMS) if(listState.q[k]) p.set(k,listState.q[k]); history.replaceState(null,"","#/shop"+(p.toString()?"?"+p:"")); listState.page=1; fetchPage(true); paintActive(); };
+  const toggleIn=(k,val)=>{ const s=sel(k); s.has(val)?s.delete(val):s.add(val); listState.q[k]=[...s].join(","); if(!listState.q[k]) delete listState.q[k]; };
+  const bind=root=>{
+    root.querySelectorAll("[data-f]").forEach(i=>i.onchange=()=>{ toggleIn(i.dataset.f,i.value); apply(); });
+    root.querySelectorAll("[data-r]").forEach(i=>i.onchange=()=>{ i.value?listState.q.gender=i.value:delete listState.q.gender; apply(); });
+    root.querySelectorAll("[data-p]").forEach(i=>i.onchange=()=>{ i.value?listState.q[i.dataset.p]=i.value:delete listState.q[i.dataset.p]; apply(); });
+    root.querySelectorAll("[data-c]").forEach(i=>i.onclick=()=>{ toggleIn("color",i.dataset.c); apply(); i.classList.toggle("on"); });
+    root.querySelectorAll("[data-s]").forEach(i=>i.onclick=()=>{ toggleIn("size",i.dataset.s); apply(); i.classList.toggle("on"); });
+    root.querySelectorAll("[data-o]").forEach(i=>i.onclick=()=>{ toggleIn("occasion",i.dataset.o); apply(); i.classList.toggle("on"); });
+    root.querySelectorAll("[data-p2]").forEach(i=>i.onchange=()=>{ i.checked?listState.q.on_sale="1":delete listState.q.on_sale; apply(); });
+  };
+  bind($("#filters"));
+  $("#sort").onchange=e=>{ listState.q.sort=e.target.value; apply(); };
+  $("#openF").onclick=()=>{ $("#drawerBody").innerHTML=filtersHtml(); bind($("#drawerBody")); $("#drawer").classList.add("open"); };
+  $("#dApply").onclick=()=>{ $("#drawer").classList.remove("open"); }; $("#dClear").onclick=()=>{ listState.q={sort:listState.q.sort}; $("#drawer").classList.remove("open"); pageList(v,listState.q); };
+  function paintActive(){ const a=[]; for(const k of ["category","brand","color","size","occasion","gender"]) for(const x of (listState.q[k]||"").split(",").filter(Boolean)) a.push([k,x]);
+    if(listState.q.min_price||listState.q.max_price) a.push(["price",`₹${listState.q.min_price||0}–${listState.q.max_price||"∞"}`]); if(listState.q.on_sale) a.push(["on_sale","On sale"]); if(listState.q.q) a.push(["q",`“${listState.q.q}”`]);
+    $("#active").innerHTML=a.map(([k,x])=>`<span class="chip" data-k="${k}" data-x="${esc(x)}">${esc(x)}</span>`).join("")+(a.length?`<span class="chip" data-clear="1" style="background:#fff;border-color:var(--accent);color:var(--accent)">Clear all</span>`:"");
+    $("#active").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{ if(c.dataset.clear) listState.q={sort:listState.q.sort}; else if(c.dataset.k==="price"){ delete listState.q.min_price; delete listState.q.max_price; } else if(["on_sale","q"].includes(c.dataset.k)) delete listState[c.dataset.k], delete listState.q[c.dataset.k]; else toggleIn(c.dataset.k,c.dataset.x); pageList(v,listState.q); history.replaceState(null,"","#/shop?"+new URLSearchParams(listState.q)); }); }
+  async function fetchPage(reset){
+    const g=$("#grid"); if(reset) g.innerHTML='<div class="skel"></div>'.repeat(8);
+    const p=new URLSearchParams({page:listState.page,page_size:24}); for(const k of LIST_PARAMS) if(listState.q[k]) p.set(k,listState.q[k]);
+    const r=await api("/api/shop/products?"+p); $("#cnt").textContent=r.total+" items";
+    if(reset) g.innerHTML=""; g.insertAdjacentHTML("beforeend",r.items.map(card).join("")); bindCards(g);
+    if(reset&&!r.items.length) g.innerHTML='<div class="empty" style="grid-column:1/-1"><div style="font-size:42px">🧵</div><h3>No products match</h3><p>Try removing a filter or searching something else.</p></div>';
+    $("#more").classList.toggle("hide",r.page>=r.pages); $("#more").onclick=()=>{ listState.page++; fetchPage(false); };
+  }
+  paintActive(); fetchPage(true);
+}
+
+/* ---------- PDP ---------- */
+const ringColor=s=>s>=.8?"var(--ok)":s>=.6?"var(--warn)":"var(--bad)";
+async function pagePDP(v,id){
+  const p=await api("/api/shop/products/"+id);
+  let size=null, occasion=(p.occasions||[])[0]||"", fit=null;
+  const OCC={casual:"Casual",work:"Work / office",party:"Party",wedding:"Wedding",ethnic:"Festive / ethnic",sport:"Sport"};
+  v.innerHTML=`<div class="wrap"><div class="crumbs"><a href="#/">Home</a> / <a href="#/shop?category=${esc(p.category)}">${esc(p.category)}</a> / ${esc(p.name)}</div>
+  <div class="pdp"><div><div class="gallery"><img alt="${esc(p.name)}" src="${p.image_url}"><button class="heart ${wish.has(p.id)?"on":""}" data-heart="${p.id}" style="width:44px;height:44px">${heartSvg}</button></div></div>
+  <div><h1>${esc(p.brand||"DRAPE")}</h1><div class="nm">${esc(p.name)}</div>
+    ${p.rating_count?`<span class="ratebox">${p.rating.toFixed(1)} <i>★</i><span>${p.rating_count} ratings</span></span>`:""}
+    <div class="pr"><b>${inr(p.price)}</b>${p.discount_pct?`<s>MRP ${inr(p.mrp)}</s><em>(${p.discount_pct}% OFF)</em>`:""}</div><div class="tax">inclusive of all taxes</div>
+    <div class="tryon"><div style="font-size:30px">📷</div><div style="flex:1"><b>See it on you before you buy</b><span>Live camera try-on · runs on your device</span></div><a class="btn pink sm" id="tryBtn" href="/studio?wear=${p.id}">Try it on</a></div>
+    <h4>Select size <a id="chartLink">Size chart ›</a></h4><div class="sizes" id="sizes"></div><div class="note" id="sizeNote" style="margin-top:8px"></div>
+    <div class="cta"><button class="btn pink" id="addBag">🛍 Add to bag</button><button class="btn ghost" id="wishBtn">${wish.has(p.id)?"♥ Wishlisted":"♡ Wishlist"}</button></div>
+    <div class="panel" id="fitPanel"></div>
+    <h4>Product details</h4><div style="font-size:14px;color:#333">${esc(p.description)}</div>
+    <table class="dims" style="max-width:420px"><tr><th>Fabric</th><td>${esc(p.fabric||"–")}</td></tr><tr><th>Fit</th><td>${esc(p.fit_type)}</td></tr><tr><th>Stretch</th><td>${Math.round((p.elasticity||0)*100)}%</td></tr><tr><th>Colour</th><td>${esc(p.color||"–")}</td></tr><tr><th>Occasions</th><td>${esc((p.occasions||[]).join(", ")||"–")}</td></tr></table>
+  </div></div>
+  <h2 class="sec">Complete the look</h2><div class="panel recs" id="recs"><span class="note">Loading suggestions…</span></div>
+  <h2 class="sec">You may also like</h2><div class="row" id="similar"></div>
+  <h2 class="sec">Ratings &amp; reviews</h2><div class="cols" style="margin-top:0"><div id="reviews"></div><div class="panel"><b>Rate this product</b><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button data-r="${i}">★</button>`).join("")}</div><input class="in" id="rvT" placeholder="Title (optional)" maxlength="120" style="margin-bottom:8px"><textarea id="rvX" placeholder="How was the fit and quality?" maxlength="2000"></textarea><button class="btn block" id="rvSend" style="margin-top:10px">Submit review</button></div></div></div>`;
+  bindCards(v); $("#wishBtn").onclick=async()=>{ await toggleWish(p.id); $("#wishBtn").textContent=wish.has(p.id)?"♥ Wishlisted":"♡ Wishlist"; };
+  const paintSizes=()=>{
+    const rec=fit&&fit.recommended; const byS=Object.fromEntries(((fit&&fit.sizes)||[]).map(s=>[s.size,s]));
+    $("#sizes").innerHTML=p.sizes.map(s=>{ const f=byS[s.size]; const sc=f&&f.fit!=null?Math.round(f.fit*100):null, c=sc==null?"":sc>=80?"":sc>=60?"mid":"low"; const out=s.stock<=0;
+      return `<button class="size ${out?"out":""} ${size===s.size?"on":""}" data-s="${esc(s.size)}" ${out?"disabled":""}>${rec===s.size&&!out?'<span class="rec">BEST FOR YOU</span>':""}${esc(s.size)}${sc!=null?`<small class="${c}">${sc}% fit</small>`:s.stock>0&&s.stock<=3?`<small class="low">${s.stock} left</small>`:""}</button>`; }).join("");
+    $$("#sizes .size").forEach(b=>b.onclick=()=>{ size=b.dataset.s; paintSizes(); paintFit(); $("#tryBtn").href=`/studio?wear=${p.id}&size=${encodeURIComponent(size)}${occasion?"&occasion="+occasion:""}`; });
+  };
+  const paintFit=()=>{
+    const el=$("#fitPanel");
+    const occSel=`<select id="occ" class="in" style="max-width:240px;height:38px;padding:0 8px"><option value="">Occasion: none</option>${Object.entries(OCC).map(([k,l])=>`<option value="${k}" ${occasion===k?"selected":""}>${l}</option>`).join("")}</select>`;
+    if(!fit){ el.innerHTML="Loading fit…"; return; }
+    if(fit.login_required||!fit.has_profile){
+      el.innerHTML=`<b>Find your perfect size</b><p class="note" style="margin:4px 0 10px">${fit.login_required?"Sign in and scan your body once":"Scan your body once in the Studio"} — we compare your measurements with every size chart and show a Fit Score for each size.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">${fit.login_required?'<button class="btn sm" id="fl">Sign in</button>':'<a class="btn sm" href="/studio">Scan my body</a>'}${occSel}</div>${fit.style!=null?`<div style="margin-top:12px"><b>Style match: ${Math.round(fit.style*100)}%</b> <span class="note">for ${esc(OCC[fit.occasion]||"")}</span></div>`:""}`;
+      const fl=$("#fl"); if(fl) fl.onclick=()=>needLogin(()=>route());
+    }else{
+      const cur=(fit.sizes||[]).find(s=>s.size===(size||fit.recommended))||{}; const f=cur.fit, total=cur.total!=null?cur.total:fit.total;
+      el.innerHTML=`<div class="score"><div class="ring" style="--p:${Math.round((f||0)*100)};--c:${ringColor(f||0)}"><div><b>${f==null?"–":Math.round(f*100)}</b><small>FIT SCORE</small></div></div>
+        <div class="mini"><div><b>${fit.style==null?"–":Math.round(fit.style*100)}</b>Style match</div><div><b>${total==null?"–":Math.round(total*100)}</b>Total (55% fit + 45% style)</div></div></div>
+        <p style="margin:10px 0 4px;font-size:14px"><b>Size ${esc(cur.size||"")}</b>: ${esc(cur.label||"")}${fit.recommended&&cur.size!==fit.recommended?` · <a href="#" id="goRec" style="color:var(--accent);font-weight:700">best is ${esc(fit.recommended)}</a>`:""}</p>
+        <table class="dims"><tr><th>Measure</th><th>You</th><th>Size chart</th><th></th></tr>${Object.entries(cur.details||{}).map(([k,d])=>`<tr><td>${esc(k)}</td><td>${d.user} cm</td><td>${d.garment} cm</td><td class="${d.verdict==="tight"?"t":d.verdict==="loose"?"l":"o"}">${d.verdict==="tight"?"snug":d.verdict==="loose"?"roomy":"✓ fits"}</td></tr>`).join("")}</table>
+        <div style="margin-top:10px">${occSel}</div><p class="note" style="margin:8px 0 0">Fit Score compares your saved measurements with the size chart (stretch fabric and relaxed cuts are more forgiving). Style match scores colour, fabric and cut against the occasion.</p>`;
+      const g=$("#goRec"); if(g) g.onclick=e=>{ e.preventDefault(); size=fit.recommended; paintSizes(); paintFit(); };
+    }
+    const o=$("#occ"); if(o) o.onchange=async()=>{ occasion=o.value; await loadFit(); };
+  };
+  const loadFit=async()=>{ try{ fit=await api(`/api/shop/products/${id}/fit${occasion?"?occasion="+occasion:""}`); }catch{ fit={sizes:p.sizes.map(s=>({size:s.size,fit:null})),login_required:!user}; }
+    if(!size&&fit.recommended) size=fit.recommended; paintSizes(); paintFit(); if(size) $("#tryBtn").href=`/studio?wear=${p.id}&size=${encodeURIComponent(size)}${occasion?"&occasion="+occasion:""}`; };
+  paintSizes(); $("#chartLink").onclick=()=>modal(`<h3>Size chart</h3><p class="note">Body measurements in cm each size is cut for.</p><table class="dims"><tr><th>Size</th>${["shoulder","chest","waist","hip","length"].map(k=>`<th>${k}</th>`).join("")}</tr>${p.sizes.map(s=>`<tr><th>${esc(s.size)}</th>${["shoulder","chest","waist","hip","length"].map(k=>`<td>${(s.chart||{})[k]??"–"}</td>`).join("")}</tr>`).join("")}</table>`,true);
+  $("#addBag").onclick=guard(async()=>{ if(!size) return toast("Select a size first"); try{ const b=await api("/api/shop/bag",{method:"POST",json:{garment_id:p.id,size,qty:1}}); bagCount=b.count; paintBadges(); toast("Added to bag",["View bag","#/bag"]); }catch(e){ toast(e.message); } });
+  loadFit();
+  // complete the look
+  if(user){ api(`/api/recommend?garment_ids=${id}${occasion?"&occasion="+occasion:""}`).then(r=>{
+      const chips=a=>(a||[]).map(x=>`<span class="rchip"><i class="dot" style="background:${esc(x.hex)}"></i>${esc(x.name)} · ${esc(x.color||"")}</span>`).join("");
+      $("#recs").innerHTML=`<div class="note">${esc(r.summary)}</div><div class="sub">Colours that work</div>${(r.palette||[]).map(c=>`<span class="rchip"><i class="dot" style="background:${esc(c.hex)}"></i>${esc(c.name)}</span>`).join("")}
+        ${(r.garments||[]).length?`<div class="sub">Pieces to pair</div><div class="row">${r.garments.map(g=>`<a class="card" href="#/p/${g.id}" style="flex-basis:150px"><div class="im"><img src="/api/shop/products/${g.id}/image" alt=""></div><div class="meta"><div class="nm" style="color:var(--ink)">${esc(g.name)}</div><div class="note">${esc(g.reason)}</div></div></a>`).join("")}</div>`:""}
+        <div class="sub">Shoes</div>${chips(r.shoes)}<div class="sub">Accessories</div>${chips(r.accessories)}<div style="margin-top:12px"><a class="btn sm" href="/studio?wear=${id}">Try the whole outfit on</a></div>`;
+    }).catch(()=>{ $("#recs").innerHTML='<span class="note">No suggestions right now.</span>'; }); }
+  else $("#recs").innerHTML='<span class="note">Sign in to get matching pieces, shoes and accessories for this item.</span> <button class="btn sm" id="rl">Sign in</button>', $("#rl")?.addEventListener("click",()=>needLogin(()=>route()));
+  api(`/api/shop/products/${id}/similar`).then(r=>{ $("#similar").innerHTML=r.map(card).join(""); bindCards($("#similar")); }).catch(()=>{});
+  const loadReviews=async()=>{ const r=await api(`/api/shop/products/${id}/reviews`); $("#reviews").innerHTML=r.length?r.map(x=>`<div class="rv"><b>${"★".repeat(x.rating)}<span style="color:#ddd">${"★".repeat(5-x.rating)}</span> ${esc(x.title)}</b><div>${esc(x.text)}</div><small>${esc(x.author)} ${x.verified?'· <span class="ver">Verified buyer</span>':""}</small></div>`).join(""):'<div class="note">No written reviews yet — be the first.</div>'; };
+  loadReviews(); let stars=0; $$("#stars button").forEach(b=>b.onclick=()=>{ stars=+b.dataset.r; $$("#stars button").forEach(x=>x.classList.toggle("on",+x.dataset.r<=stars)); });
+  $("#rvSend").onclick=guard(async()=>{ if(!stars) return toast("Pick a star rating"); try{ await api(`/api/shop/products/${id}/reviews`,{method:"POST",json:{rating:stars,title:$("#rvT").value,text:$("#rvX").value}}); toast("Thanks for your review!"); loadReviews(); }catch(e){ toast(e.message); } });
+}
+
+/* ---------- wishlist ---------- */
+const pageWish=guardPage(async v=>{ const items=await api("/api/shop/wishlist");
+  v.innerHTML=`<div class="wrap"><h2 class="sec">My wishlist <small style="font-size:13px;color:var(--muted);text-transform:none">${items.length} items</small></h2>${items.length?`<div class="grid">${items.map(card).join("")}</div>`:'<div class="empty"><div style="font-size:42px">♡</div><h3>Your wishlist is empty</h3><a class="btn" href="#/shop">Start shopping</a></div>'}</div>`; bindCards(v); });
+function guardPage(fn){ return async v=>{ if(!user){ v.innerHTML='<div class="wrap empty"><h3>Please sign in</h3><p>Sign in to see this page.</p></div>'; needLogin(()=>route()); return; } return fn(v); }; }
+
+/* ---------- bag ---------- */
+let couponCode="";
+const pageBag=guardPage(async v=>{
+  const b=await api("/api/shop/bag"+(couponCode?"?coupon="+encodeURIComponent(couponCode):"")); bagCount=b.count; paintBadges();
+  if(!b.items.length){ v.innerHTML='<div class="wrap empty"><div style="font-size:48px">🛍</div><h3>Your bag is empty</h3><a class="btn" href="#/shop">Continue shopping</a></div>'; return; }
+  const left=Math.max(0,b.free_shipping_over-(b.subtotal-b.coupon_discount));
+  v.innerHTML=`<div class="wrap"><h2 class="sec">My bag <small style="font-size:13px;color:var(--muted);text-transform:none">${b.count} items</small></h2><div class="cols"><div>
+    <div class="free">${left?`Add items worth <b>${inr(left)}</b> more for <b>free shipping</b>`:"🎉 You've unlocked <b>free shipping</b>"}<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,(b.subtotal/b.free_shipping_over)*100)}%"></i></div></div>
+    ${b.items.map(i=>`<div class="line" data-id="${i.id}"><a href="#/p/${i.garment_id}"><img alt="" src="${i.image_url}"></a><div><b>${esc(i.brand)}</b><div class="note">${esc(i.name)}</div>
+      <div class="price"><b>${inr(i.price)}</b>${i.mrp>i.price?`<s>${inr(i.mrp)}</s>`:""}</div><div style="margin-top:8px"><span class="note">Size ${esc(i.size)}</span> &nbsp;
+      <select data-qty>${Array.from({length:Math.min(10,Math.max(i.stock,i.qty))},(_,k)=>`<option ${k+1===i.qty?"selected":""}>${k+1}</option>`).join("")}</select>
+      <button class="note" style="background:none;border:0;text-decoration:underline" data-move>Move to wishlist</button></div>${i.in_stock?"":'<div class="err" style="margin-top:8px">Not available in this quantity</div>'}</div><button class="rm" data-rm aria-label="Remove">✕</button></div>`).join("")}</div>
+    <div class="sum"><h4>Coupon</h4><div style="display:flex;gap:8px;margin-bottom:6px"><input class="in" id="cp" placeholder="WELCOME10" value="${esc(couponCode)}" style="height:42px"><button class="btn ghost sm" id="cpGo" style="height:42px">Apply</button></div>
+      ${b.coupon_error?`<div class="err">${esc(b.coupon_error)}</div>`:b.coupon?`<div class="note g">Coupon ${esc(b.coupon)} applied</div>`:""}
+      <h4 style="margin-top:16px">Price details</h4><div class="r"><span>Total MRP</span><span>${inr(b.mrp_total)}</span></div><div class="r g"><span>Discount on MRP</span><span>− ${inr(b.savings)}</span></div>
+      ${b.coupon_discount?`<div class="r g"><span>Coupon</span><span>− ${inr(b.coupon_discount)}</span></div>`:""}<div class="r"><span>Shipping</span><span>${b.shipping?inr(b.shipping):'<b class="g">FREE</b>'}</span></div>
+      <div class="r t"><span>Total</span><span>${inr(b.total)}</span></div><a class="btn pink block" style="margin-top:14px" href="#/checkout">Place order</a></div></div></div>`;
+  $("#cpGo").onclick=()=>{ couponCode=$("#cp").value.trim(); pageBag(v); };
+  $$(".line").forEach(l=>{ const id=l.dataset.id, gid=b.items.find(i=>i.id==id).garment_id;
+    l.querySelector("[data-qty]").onchange=async e=>{ try{ await api("/api/shop/bag/"+id,{method:"PATCH",json:{qty:+e.target.value}}); pageBag(v); }catch(er){ toast(er.message); pageBag(v); } };
+    l.querySelector("[data-rm]").onclick=async()=>{ await api("/api/shop/bag/"+id,{method:"DELETE"}); pageBag(v); };
+    l.querySelector("[data-move]").onclick=async()=>{ await api("/api/shop/wishlist/"+gid,{method:"PUT"}); wish.add(gid); await api("/api/shop/bag/"+id,{method:"DELETE"}); toast("Moved to wishlist"); pageBag(v); }; });
+});
+
+/* ---------- checkout ---------- */
+const pageCheckout=guardPage(async v=>{
+  const b=await api("/api/shop/bag"+(couponCode?"?coupon="+encodeURIComponent(couponCode):""));
+  if(!b.items.length){ location.hash="#/bag"; return; }
+  let last={}; try{ const o=await api("/api/shop/orders"); last=(o[0]||{}).address||{}; }catch{}
+  const F=(id,l,val="",extra="",full="")=>`<div class="${full}"><label for="${id}">${l}</label><input class="in" id="${id}" value="${esc(val)}" ${extra}></div>`;
+  v.innerHTML=`<div class="wrap"><h2 class="sec">Checkout</h2><div class="cols"><form id="co"><div class="panel"><b>Delivery address</b><div class="form" style="margin-top:12px">
+    ${F("a_name","Full name",last.name||user.full_name||"","required minlength=2 autocomplete=name")}${F("a_phone","Mobile number",last.phone||"","required pattern='[0-9+\\- ]{8,15}' inputmode=tel autocomplete=tel")}
+    ${F("a_l1","Address line 1",last.line1||"","required autocomplete=address-line1","full")}${F("a_l2","Address line 2 (optional)",last.line2||"","autocomplete=address-line2","full")}
+    ${F("a_city","City",last.city||"","required autocomplete=address-level2")}${F("a_state","State",last.state||"","required autocomplete=address-level1")}${F("a_pin","PIN code",last.pincode||"","required pattern='[0-9]{6}' inputmode=numeric maxlength=6 autocomplete=postal-code")}</div></div>
+    <div class="panel pay"><b>Payment</b><div class="note" style="margin:4px 0 10px">Demo store — no payment is processed.</div>
+      <label><input type="radio" name="pm" value="cod" checked> Cash on delivery</label><label><input type="radio" name="pm" value="upi"> UPI (simulated)</label><label><input type="radio" name="pm" value="card"> Card (simulated)</label></div><div id="coErr"></div></form>
+    <div class="sum"><h4>Order summary</h4>${b.items.map(i=>`<div class="r"><span>${esc(i.name)} (${esc(i.size)}) × ${i.qty}</span><span>${inr(i.line_total)}</span></div>`).join("")}
+      ${b.coupon_discount?`<div class="r g"><span>Coupon ${esc(b.coupon)}</span><span>− ${inr(b.coupon_discount)}</span></div>`:""}<div class="r"><span>Shipping</span><span>${b.shipping?inr(b.shipping):"FREE"}</span></div>
+      <div class="r t"><span>To pay</span><span>${inr(b.total)}</span></div><button class="btn pink block" id="place" style="margin-top:14px">Place order</button></div></div></div>`;
+  $("#place").onclick=async()=>{ const f=$("#co"); if(!f.reportValidity()) return; const bt=$("#place"); bt.disabled=true;
+    try{ const o=await api("/api/shop/orders",{method:"POST",json:{coupon:couponCode,payment_method:f.pm.value,address:{name:$("#a_name").value,phone:$("#a_phone").value,line1:$("#a_l1").value,line2:$("#a_l2").value,city:$("#a_city").value,state:$("#a_state").value,pincode:$("#a_pin").value}}});
+      bagCount=0; couponCode=""; paintBadges();
+      v.innerHTML=`<div class="wrap empty" style="padding:60px 10px"><div class="ok-ico">✓</div><h3 style="font-size:24px">Order placed!</h3><p>Order <b>#${o.id}</b> · ${inr(o.total)} · ${esc(o.payment_method.toUpperCase())}<br><span class="note">Demo order — nothing will be shipped.</span></p><a class="btn" href="#/orders">View my orders</a> <a class="btn ghost" href="#/shop">Keep shopping</a></div>`;
+    }catch(e){ $("#coErr").innerHTML=`<div class="err">${esc(e.message)}</div>`; bt.disabled=false; } };
+});
+
+/* ---------- orders + account ---------- */
+const pageOrders=guardPage(async v=>{ const os=await api("/api/shop/orders");
+  v.innerHTML=`<div class="wrap"><h2 class="sec">My orders</h2>${os.length?os.map(o=>`<div class="ord"><div class="hd"><div><b>Order #${o.id}</b> <span class="pill">${esc(o.status)}</span></div><div class="note">${new Date(o.created_at).toLocaleString()} · ${inr(o.total)} · ${esc(o.payment_method.toUpperCase())}</div></div>
+    <div style="display:flex;gap:12px;overflow:auto">${o.items.map(i=>`<a href="#/p/${i.garment_id}" style="flex:0 0 150px"><img src="${i.image_url}" alt="" style="width:100%;height:130px;object-fit:contain;background:var(--soft);border-radius:8px"><div style="font-size:12px"><b>${esc(i.brand)}</b><br>${esc(i.name)}<br><span class="note">Size ${esc(i.size)} · Qty ${i.qty}</span></div></a>`).join("")}</div></div>`).join(""):'<div class="empty"><h3>No orders yet</h3><a class="btn" href="#/shop">Start shopping</a></div>'}</div>`; });
+const pageAccount=guardPage(async v=>{ const f=x=>x==null?"–":Math.round(x)+" cm";
+  v.innerHTML=`<div class="wrap" style="max-width:760px"><h2 class="sec">Hi, ${esc(user.full_name||user.email)}</h2>
+    <div class="panel"><b>My body profile</b>${profile?`<p class="note" style="margin:4px 0">Used for Fit Score on every product. Size ${esc(profile.size||"?")}.</p><table class="dims"><tr><th>Height</th><td>${f(profile.height_cm)}</td><th>Chest</th><td>${f(profile.chest_cm)}</td></tr><tr><th>Waist</th><td>${f(profile.waist_cm)}</td><th>Hip</th><td>${f(profile.hip_cm)}</td></tr><tr><th>Shoulder</th><td>${f(profile.shoulder_cm)}</td><th>Inseam</th><td>${f(profile.inseam_cm)}</td></tr></table>`:'<p class="note">No measurements yet. Scan your body once in the Studio.</p>'}
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="/studio">${profile?"Re-scan in Studio":"Scan my body"}</a>${profile?'<button class="btn ghost sm" id="delProf">Delete my measurements</button>':""}</div></div>
+    <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn ghost sm" href="#/orders">My orders</a><a class="btn ghost sm" href="#/wishlist">Wishlist</a>${["staff","admin"].includes(user.role)?'<a class="btn ghost sm" href="/studio#catalog">Manage catalog</a>':""}${user.role==="admin"?'<a class="btn ghost sm" href="/studio#admin">Admin</a>':""}<button class="btn sm" id="so" style="margin-left:auto">Sign out</button></div></div>`;
+  $("#so").onclick=()=>{ signOut(); location.hash="#/"; };
+  const d=$("#delProf"); if(d) d.onclick=async()=>{ await api("/api/profile",{method:"DELETE"}); profile=null; toast("Measurements deleted"); pageAccount(v); };
+});
+
+(async()=>{ await loadSession(); route(); })();
+</script>
+</body>
+</html>
